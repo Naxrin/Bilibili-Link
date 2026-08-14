@@ -1,0 +1,22 @@
+{
+	"geode": "5.9.0",
+	"gd": {
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
+	},
+	"id": "naxrin.bilibili-link",
+	"name": "Bilibili Link",
+	"version": "v4.0.0",
+	"developer": "Naxrin",
+	"description": "Bilibili social",
+	"resources": {
+		"sprites": [
+			"bilibili.png"
+		]
+	},
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3"
+	}
+}
