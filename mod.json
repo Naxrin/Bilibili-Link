@@ -13,7 +13,7 @@
 	"description": "Bilibili social",
 	"resources": {
 		"sprites": [
-			"bilibili.png"
+			"resources/bilibili.png"
 		]
 	},
 	"dependencies": {

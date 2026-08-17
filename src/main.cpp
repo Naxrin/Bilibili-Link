@@ -1,28 +1,21 @@
 #include <Geode/Geode.hpp>
+#include <regex>
 
 using namespace geode::prelude;
 
 #include <Geode/modify/ProfilePage.hpp>
 class $modify(MyProfilePage, ProfilePage) {
-	void updateUserScoreFinished() override {
-		ProfilePage::updateUserScoreFinished();
-		//log::info("update user score");
-		this->checkBilibiliButton();
-	}
+	struct Fields {
+		int status = -1; // -1 
+	};
 
-	void onUpdate(CCObject* sender) {
-		ProfilePage::onUpdate(sender);
-		//log::info("update");
+	void loadPageFromUserInfo(GJUserScore* score) {
+		log::info("load page from user info start custom = {}", score->m_customString);
+		ProfilePage::loadPageFromUserInfo(score);
 		this->checkBilibiliButton();
-	}
+		log::info("load page from user info finish custom = {}", score->m_customString);
 
-	bool init(int id, bool own) {
-		//log::info("init");	
-		if (!ProfilePage::init(id, own)) return false;
-		this->checkBilibiliButton();
-		return true;
 	}
-
 	void checkBilibiliButton() {
 		// he should have a socials menu first
 		auto socialsMenu = this->m_mainLayer->getChildByID("socials-menu");
@@ -30,22 +23,34 @@ class $modify(MyProfilePage, ProfilePage) {
 
 		auto biliBtn = socialsMenu->getChildByID("bilibili-button"_spr);
 
+		log::info("log m_score: {}", m_score ? "yes" : "no");
+
+		// existance and regex
+		if (m_fields->status == -1) {
+			if (!this->m_score || this->m_score->m_customString == "")
+				m_fields->status = 0;
+			else {
+				std::regex pt(R"w(^\d+$)w");
+				std::smatch match;
+				m_fields->status = std::regex_match(this->m_score->m_customString, match, pt);
+			}
+		}
+
 		// if he should add...
-		if (!biliBtn && (!this->m_score || (this->m_score && this->m_score->m_customString != ""))) {
-			auto spr = CCSprite::createWithSpriteFrameName("gj_ytIcon_001.png");
+		if (!biliBtn && this->m_score && m_fields->status) {
+			auto spr = CCSprite::create("bilibili.png"_spr);
 			auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MyProfilePage::onSocialPage));
 			btn->setTag(114514);
 			btn->setID("bilibili-button"_spr);
 			socialsMenu->addChild(btn);
 			btn->setOrderOfArrival(-810);
-			socialsMenu->updateLayout();			
+			socialsMenu->updateLayout();
 		}		
 
 		// if he should remove...
-		else if (biliBtn && this->m_score && this->m_score->m_customString == "") {
+		else if (biliBtn && !m_fields->status) {
 			biliBtn->removeFromParentAndCleanup(true);
 			socialsMenu->updateLayout();
-			return;
 		}
 
 
@@ -55,6 +60,7 @@ class $modify(MyProfilePage, ProfilePage) {
 	void onSocialPage(CCObject* sender) {
 		if (sender->getTag() == 114514)
 			CCApplication::sharedApplication()->openURL(fmt::format("https://space.bilibili.com/{}", this->m_score->m_customString).c_str());
+			//CCApplication::sharedApplication()->openURL(fmt::format("https://www.youtube.com/channel/{}", this->m_score->m_youtubeURL).c_str());
 		else
 		 	ProfilePage::onSocialPage(sender);
 	}
