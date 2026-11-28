@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-beta.1",
+	"geode": "6.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -8,7 +8,7 @@
 	},
 	"id": "naxrin.bilibili-link",
 	"name": "Bilibili Link",
-	"version": "v5.0.1",
+	"version": "v6.0.0",
 	"developer": "Naxrin",
 	"description": "Bilibili social",
 	"tags": ["online"],
@@ -21,6 +21,13 @@
 		]
 	},
 	"settings": {
+		"set-bilibili-uid": {
+			"type": "button",
+			"name": "Bilibili account",
+			"buttons": {
+				"open": "Set Bilibili UID"
+			}
+		},
 		"how-to-become-eternalluna": {
 			"type": "button",
 			"buttons": {
@@ -29,6 +36,13 @@
 		}
 	},
 	"dependencies": {
-		"geode.node-ids": "v1.24.0-beta.1"
+		"geode.node-ids": {
+			"version": ">=v1.24.0",
+			"required": true
+		},
+		"hiimjasmine00.user_data_api": {
+			"version": ">=v3.0.0",
+			"required": true
+		}
 	}
 }
